@@ -1,1 +1,102 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grip N’ Climb | Operations</title>
+<style>
+:root{--navy:#132238;--blue:#2463eb;--cyan:#19b6c9;--bg:#f3f6fb;--white:#fff;--text:#1e293b;--muted:#64748b;--line:#e5eaf2}
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text)}
+header{background:linear-gradient(120deg,#132238,#1d3c62);color:white;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--cyan),#2463eb);display:grid;place-items:center;font-size:24px}
+.brand h1{font-size:20px;margin:0}.brand p{margin:4px 0 0;color:#cbd5e1;font-size:12px}.badge{border:1px solid #ffffff40;border-radius:20px;padding:8px 12px;font-size:12px}
+.layout{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 82px)}aside{background:var(--navy);padding:16px 12px;color:white}
+nav button{width:100%;text-align:right;background:transparent;color:#d6e1ef;border:0;padding:13px 12px;border-radius:10px;margin:3px 0;cursor:pointer;font:inherit}
+nav button.active,nav button:hover{background:#29415f;color:white}main{padding:24px;max-width:1400px;width:100%;margin:auto}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}.topline h2{margin:0;font-size:23px}.topline p{margin:7px 0 0;color:var(--muted);font-size:13px}
+.btn{background:var(--blue);color:white;border:0;border-radius:9px;padding:10px 15px;cursor:pointer;font-weight:bold}.btn.secondary{background:#e8eefb;color:#2451a5}.btn.dark{background:#172b45}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.card,.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:0 3px 12px #10233b05}
+.card .label{font-size:13px;color:var(--muted)}.card .num{font-size:30px;font-weight:bold;margin:12px 0 4px}.card .hint{font-size:12px;color:#94a3b8}
+.grid2{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}.panel h3{margin:0 0 16px;font-size:16px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:right;padding:12px 9px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:normal;background:#f8fafc}
+.status{display:inline-block;border-radius:18px;padding:5px 9px;font-size:11px;background:#dcfce7;color:#166534}.status.warn{background:#fff1d6;color:#92400e}.status.off{background:#fee2e2;color:#991b1b}
+.gamegrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.game{border:1px solid var(--line);padding:13px;border-radius:12px}.game strong{display:block;margin-bottom:7px}.game small{color:var(--muted)}
+.section{display:none}.section.active{display:block}
+.formrow{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:15px}.formrow input,.formrow select,.formrow textarea{padding:11px;border:1px solid #dbe3ee;border-radius:9px;font:inherit;background:white;min-width:150px;flex:1}
+.notice{padding:12px 14px;background:#eff6ff;color:#1d4ed8;border-radius:10px;font-size:12px;margin-bottom:16px}
+.reportbox{white-space:pre-wrap;line-height:1.9;background:#f8fafc;border:1px solid var(--line);padding:16px;border-radius:12px;min-height:140px}
+footer{text-align:center;color:#94a3b8;font-size:11px;padding:20px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}aside{padding:8px;overflow-x:auto}nav{display:flex;min-width:max-content}nav button{width:auto;padding:10px 14px}main{padding:15px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
+@media(max-width:450px){.cards{grid-template-columns:1fr 1fr}.card{padding:13px}.card .num{font-size:25px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">🧗</div><div><h1>Grip N’ Climb</h1><p>Operations Management System · إدارة التشغيل</p></div></div><div class="badge">نسخة تجريبية · فرع مستقل</div></header>
+<div class="layout"><aside><nav id="nav">
+<button class="active" data-section="dashboard">▦ لوحة التحكم</button>
+<button data-section="employees">♙ إدارة الموظفين</button>
+<button data-section="operations">⚙ توزيع التشغيل</button>
+<button data-section="bookings">▣ الرحلات والحجوزات</button>
+<button data-section="reports">▤ التقارير اليومية</button>
+<button data-section="safety">✓ السلامة والصيانة</button>
+<button data-section="training">★ التدريب والتقييم</button>
+<button data-section="users">♧ المستخدمون والصلاحيات</button>
+</nav></aside>
+<main>
+<section class="section active" id="dashboard">
+<div class="topline"><div><h2>لوحة التحكم</h2><p id="today"></p></div><button class="btn" onclick="show('reports')">إنشاء تقرير اليوم</button></div>
+<div class="cards">
+<div class="card"><div class="label">إجمالي زوار اليوم</div><div class="num" id="visitorNum">0</div><div class="hint">يمكن تعديل العدد من هنا</div></div>
+<div class="card"><div class="label">حجوزات اليوم</div><div class="num" id="bookingNum">0</div><div class="hint">الرحلات والجروبات</div></div>
+<div class="card"><div class="label">عدد الموظفين المسجلين</div><div class="num" id="employeeNum">0</div><div class="hint">بيانات الفرع</div></div>
+<div class="card"><div class="label">ملاحظات السلامة المفتوحة</div><div class="num" id="safetyNum">0</div><div class="hint">تحتاج متابعة</div></div>
+</div>
+<div class="grid2"><div class="panel"><h3>حالة الألعاب</h3><div class="gamegrid">
+<div class="game"><strong>🪂 Zipline</strong><span class="status">تعمل</span></div><div class="game"><strong>🧗 Climbing</strong><span class="status">تعمل</span></div><div class="game"><strong>🌁 High Ropes</strong><span class="status">تعمل</span></div><div class="game"><strong>🤸 Trampoline</strong><span class="status">تعمل</span></div></div></div>
+<div class="panel"><h3>إجراءات سريعة</h3><div class="formrow"><input id="visitorsInput" type="number" min="0" placeholder="إجمالي زوار اليوم"><button class="btn" onclick="saveVisitors()">حفظ العدد</button></div><p style="color:#64748b;font-size:12px">سجّلي عدد الزوار، أضيفي الموظفين والحجوزات، ثم جهّزي التقرير اليومي.</p></div></div>
+</section>
+<section class="section" id="employees"><div class="topline"><div><h2>إدارة الموظفين</h2><p>إضافة ومتابعة فريق الفرع</p></div></div><div class="notice">البيانات في هذه النسخة التجريبية محفوظة محليًا على نفس الجهاز والمتصفح.</div>
+<div class="panel"><h3>إضافة موظف</h3><div class="formrow"><input id="empName" placeholder="اسم الموظف"><input id="empRole" placeholder="الوظيفة / التخصص"><select id="empShift"><option>صباحي</option><option>مسائي</option><option>دوام متغير</option><option>Part-time</option></select><button class="btn" onclick="addEmployee()">إضافة</button></div><table><thead><tr><th>الاسم</th><th>الوظيفة</th><th>الشيفت</th><th>إجراء</th></tr></thead><tbody id="employeeTable"></tbody></table></div></section>
+<section class="section" id="operations"><div class="topline"><div><h2>توزيع التشغيل</h2><p>توزيع الفريق على الألعاب لهذا اليوم</p></div></div><div class="panel"><h3>خطة توزيع الموظفين</h3><div class="formrow"><input id="zipline" placeholder="Zipline (أعلى / أسفل / جانب)"><input id="climbing" placeholder="Climbing"><input id="highropes" placeholder="High Ropes"><input id="trampoline" placeholder="Trampoline"><input id="dressup" placeholder="Dress Up"><input id="boats" placeholder="Boats"><input id="joker" placeholder="Joker"><button class="btn" onclick="saveOps()">حفظ التوزيع</button></div><div id="opsView" class="reportbox">لم يتم حفظ توزيع اليوم بعد.</div></div></section>
+<section class="section" id="bookings"><div class="topline"><div><h2>الرحلات والحجوزات</h2><p>تسجيل بيانات المدارس والجروبات</p></div></div><div class="panel"><h3>إضافة حجز</h3><div class="formrow"><input id="bookName" placeholder="اسم المدرسة / الجروب"><input id="bookDate" type="date"><input id="bookCount" type="number" min="1" placeholder="عدد الأفراد"><input id="bookAge" placeholder="الأعمار"><input id="bookPack" placeholder="الباكدج"><input id="bookTime" placeholder="موعد الوصول"><button class="btn" onclick="addBooking()">إضافة الحجز</button></div><table><thead><tr><th>الجروب</th><th>التاريخ</th><th>العدد</th><th>الأعمار</th><th>الباكدج</th><th>الوصول</th><th>إجراء</th></tr></thead><tbody id="bookingTable"></tbody></table></div></section>
+<section class="section" id="reports"><div class="topline"><div><h2>التقارير اليومية</h2><p>تقرير اليوم + خطة تشغيل اليوم التالي + الرحلات</p></div></div><div class="panel"><h3>أولًا: بيانات يوم التشغيل</h3><div class="formrow"><input id="reportDate" type="date"><input id="reportVisitors" type="number" min="0" placeholder="إجمالي عدد الزائرين"><input id="reportWeather" placeholder="حالة الطقس"></div><h3>ثانيًا: خطة تشغيل اليوم التالي</h3><div class="formrow"><input id="nextDate" type="date"><textarea id="earlyShift" rows="3" placeholder="موعد الحضور الأول وأسماء الفريق"></textarea><textarea id="lateShift" rows="3" placeholder="موعد حضور باقي الفريق"></textarea></div><h3>ثالثًا: توزيع الألعاب</h3><div class="formrow"><textarea id="reportAllocation" rows="5" placeholder="Zipline / Climbing / High Ropes / Trampoline / Dress Up / Boats"></textarea></div><h3>رابعًا: الرحلات والحجوزات</h3><div class="formrow"><textarea id="reportTrips" rows="5" placeholder="اسم الجروب، الجهة، الوصول، العدد، الأعمار، Package، وتقسيم الأنشطة"></textarea></div><h3>خامسًا: ملاحظات التشغيل</h3><div class="formrow"><textarea id="reportNotes" rows="3" placeholder="الصيانة، السلامة، الشكاوى، وأي ملاحظات أخرى"></textarea></div><button class="btn" onclick="makeReport()">تجهيز التقرير</button> <button class="btn secondary" onclick="copyReport()">نسخ التقرير</button><div id="reportOutput" class="reportbox" style="margin-top:15px">املئي البيانات ثم اضغطي «تجهيز التقرير».</div></div></section>
+<section class="section" id="safety"><div class="topline"><div><h2>السلامة والصيانة</h2><p>تسجيل ملاحظات ومتابعتها</p></div></div><div class="panel"><h3>إضافة ملاحظة</h3><div class="formrow"><input id="safetyGame" placeholder="اللعبة / المعدة"><input id="safetyIssue" placeholder="وصف الملاحظة"><select id="safetyStatus"><option>مفتوحة</option><option>قيد الصيانة</option><option>تم الحل</option></select><button class="btn" onclick="addSafety()">تسجيل</button></div><table><thead><tr><th>اللعبة</th><th>الملاحظة</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody id="safetyTable"></tbody></table></div></section>
+<section class="section" id="training"><div class="topline"><div><h2>التدريب والتقييم</h2><p>متابعة تطور أعضاء الفريق</p></div></div><div class="panel"><h3>تسجيل تقييم</h3><div class="formrow"><input id="trainee" placeholder="اسم المتدرب"><input id="trainingUnit" placeholder="الوحدة / اللعبة"><select id="trainingResult"><option>ممتاز</option><option>جيد</option><option>يحتاج تطوير</option><option>غير مجتاز</option></select><input id="trainingNote" placeholder="ملاحظات التقييم"><button class="btn" onclick="addTraining()">حفظ التقييم</button></div><table><thead><tr><th>المتدرب</th><th>الوحدة</th><th>النتيجة</th><th>الملاحظات</th></tr></thead><tbody id="trainingTable"></tbody></table></div></section>
+<section class="section" id="users"><div class="topline"><div><h2>المستخدمون والصلاحيات</h2><p>تصور مبدئي للأدوار داخل النظام</p></div></div><div class="panel"><h3>الأدوار المقترحة</h3><table><thead><tr><th>الدور</th><th>الصلاحيات</th></tr></thead><tbody><tr><td>مدير التشغيل</td><td>إدارة التشغيل، الموظفين، التقارير، السلامة والتدريب</td></tr><tr><td>مدير الفرع</td><td>متابعة التشغيل والحجوزات والتقارير</td></tr><tr><td>HR</td><td>ملفات الموظفين، الحضور، الإجازات</td></tr><tr><td>مشرف</td><td>التوزيع اليومي وتسجيل الملاحظات</td></tr><tr><td>موظف</td><td>عرض الشيفت والمهام الخاصة به</td></tr></tbody></table><div class="notice" style="margin-top:14px">إنشاء حسابات حقيقية وتسجيل دخول متعدد المستخدمين يحتاج ربطًا بخادم وقاعدة بيانات آمنة؛ هذه الشاشة حاليًا عرض توضيحي فقط.</div></div></section>
+<footer>Grip N’ Climb Operations · Prototype v1</footer>
+</main></div>
+<script>
+const key='gripnclimb_ops_demo_v1';
+let data=JSON.parse(localStorage.getItem(key)||'{"visitors":0,"visitorsByDate":{},"employees":[],"bookings":[],"ops":{},"safety":[],"training":[]}');
+data.visitorsByDate=data.visitorsByDate||{};
+const $=id=>document.getElementById(id);
+function persist(){localStorage.setItem(key,JSON.stringify(data));refresh()}
+function show(id){document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.section===id))}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.section));
+$('today').textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+const localToday=()=>{let d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+$('reportDate').value=localToday();$('bookDate').value=localToday();
+const tomorrow=()=>{let d=new Date();d.setDate(d.getDate()+1);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};$('nextDate').value=tomorrow();
+function saveVisitors(){data.visitors=Math.max(0,Number($('visitorsInput').value||0));persist()}
+function addEmployee(){let name=$('empName').value.trim(),role=$('empRole').value.trim();if(!name){alert('اكتبي اسم الموظف');return}data.employees.push({name,role,shift:$('empShift').value});$('empName').value='';$('empRole').value='';persist()}
+function addBooking(){let name=$('bookName').value.trim();if(!name){alert('اكتبي اسم الجروب');return}data.bookings.push({name,date:$('bookDate').value,count:$('bookCount').value,age:$('bookAge').value,pack:$('bookPack').value,time:$('bookTime').value});['bookName','bookCount','bookAge','bookPack','bookTime'].forEach(id=>$(id).value='');persist()}
+function saveOps(){data.ops={zipline:$('zipline').value,climbing:$('climbing').value,highropes:$('highropes').value,trampoline:$('trampoline').value,dressup:$('dressup').value,boats:$('boats').value,joker:$('joker').value};persist()}
+function addSafety(){let game=$('safetyGame').value.trim(),issue=$('safetyIssue').value.trim();if(!issue){alert('اكتبي وصف الملاحظة');return}data.safety.push({game,issue,status:$('safetyStatus').value});$('safetyGame').value='';$('safetyIssue').value='';persist()}
+function addTraining(){let name=$('trainee').value.trim();if(!name){alert('اكتبي اسم المتدرب');return}data.training.push({name,unit:$('trainingUnit').value,result:$('trainingResult').value,note:$('trainingNote').value});$('trainee').value='';$('trainingUnit').value='';$('trainingNote').value='';persist()}
+function del(arr,i){data[arr].splice(i,1);persist()}
+function refresh(){
+$('visitorNum').textContent=data.visitorsByDate[localToday()]??data.visitors;$('bookingNum').textContent=data.bookings.length;$('employeeNum').textContent=data.employees.length;$('safetyNum').textContent=data.safety.filter(x=>x.status!=='تم الحل').length;
+$('visitorsInput').value=data.visitorsByDate[localToday()]??data.visitors;
+$('employeeTable').innerHTML=data.employees.map((x,i)=>`<tr><td>${esc(x.name)}</td><td>${esc(x.role)}</td><td>${esc(x.shift)}</td><td><button class="btn secondary" onclick="del('employees',${i})">حذف</button></td></tr>`).join('');
+$('bookingTable').innerHTML=data.bookings.map((x,i)=>`<tr><td>${esc(x.name)}</td><td>${esc(x.date)}</td><td>${esc(x.count)}</td><td>${esc(x.age)}</td><td>${esc(x.pack)}</td><td>${esc(x.time)}</td><td><button class="btn secondary" onclick="del('bookings',${i})">حذف</button></td></tr>`).join('');
+$('safetyTable').innerHTML=data.safety.map((x,i)=>`<tr><td>${esc(x.game)}</td><td>${esc(x.issue)}</td><td>${esc(x.status)}</td><td><button class="btn secondary" onclick="del('safety',${i})">حذف</button></td></tr>`).join('');
+$('trainingTable').innerHTML=data.training.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.unit)}</td><td>${esc(x.result)}</td><td>${esc(x.note)}</td></tr>`).join('');
+let o=data.ops;$('opsView').textContent=Object.keys(o).length?`🪂 Zipline: ${o.zipline||'—'}\n🧗 Climbing: ${o.climbing||'—'}\n🌁 High Ropes: ${o.highropes||'—'}\n🤸 Trampoline: ${o.trampoline||'—'}\n🪢 Dress Up: ${o.dressup||'—'}\n🚣 Boats: ${o.boats||'—'}\n🃏 Joker: ${o.joker||'—'}`:'لم يتم حفظ توزيع اليوم بعد.';
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function prettyDate(v){if(!v)return '—';let d=new Date(v+'T12:00:00');return d.toLocaleDateString('ar-EG',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'});}
+function makeReport(){let day=$('reportDate').value,next=$('nextDate').value,weather=$('reportWeather').value||'—',visitors=Math.max(0,Number($('reportVisitors').value||0));let early=$('earlyShift').value.trim()||'—',late=$('lateShift').value.trim()||'—',allocation=$('reportAllocation').value.trim()||'—',trips=$('reportTrips').value.trim()||'لا توجد رحلات مسجلة',notes=$('reportNotes').value.trim()||'لا توجد ملاحظات مسجلة';data.visitorsByDate[day]=visitors;data.visitors=visitors;persist();$('reportOutput').textContent=`📊 تقرير التشغيل – ${prettyDate(day)}\n\n👥 إجمالي عدد الزائرين اليوم: ${visitors} فردًا.\n🌤 حالة الطقس: ${weather}\n\n━━━━━━━━━━━━━━\n📅 خطة التشغيل – ${prettyDate(next)}\n\n⏰ مواعيد الحضور\n${early}\n\n${late}\n\n🎯 توزيع فريق التشغيل\n${allocation}\n\n━━━━━━━━━━━━━━\n🚌 الرحلات والحجوزات\n${trips}\n\n━━━━━━━━━━━━━━\n🛠 ملاحظات التشغيل والسلامة\n${notes}`;}
 
+function copyReport(){let txt=$('reportOutput').textContent;navigator.clipboard?.writeText(txt).then(()=>alert('تم نسخ التقرير')).catch(()=>alert('حددي التقرير وانسخيه يدويًا'))}
+refresh();
+</script>
+</body></html>
