@@ -17,9 +17,19 @@ table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}th,td{p
 .section{display:none}.section.show{display:block}.empty{padding:20px;text-align:center;color:var(--muted)}.notice{background:#fff7df;border:1px solid #f5df9e;padding:12px;border-radius:12px;font-size:13px;margin-bottom:12px}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
 @media(max-width:600px){header{padding:14px}.nav{top:90px}main{padding:10px}.card{padding:13px}.brand h1{font-size:18px}}
+
+.menu-toggle{position:absolute;left:14px;top:20px;border:1px solid #ffffff66;background:#ffffff18;color:#fff;border-radius:10px;padding:9px 12px;font-size:22px;line-height:1;z-index:20}
+.drawer-shade{display:none;position:fixed;inset:0;background:#07182788;z-index:30}.drawer-shade.open{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(82vw,320px);background:#fff;z-index:31;transform:translateX(105%);transition:transform .22s ease;padding:18px;overflow:auto;box-shadow:-8px 0 28px #0002}
+.drawer.open{transform:translateX(0)}.drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;color:var(--navy);font-weight:800}
+.drawer-links{display:grid;gap:7px}.drawer-links button{border:0;border-radius:10px;padding:12px;text-align:right;background:#eef4f6;color:var(--navy);font-weight:700}.drawer-links button:active,.drawer-links button:hover{background:#d8eceb}
+.print-tools{max-width:1100px;margin:10px auto 0;padding:0 14px;display:flex;justify-content:flex-start;gap:8px}
+@media print{header,.nav,.menu-toggle,.drawer,.drawer-shade,.print-tools,.actions,button{display:none!important}body{background:#fff}main{max-width:none;padding:0}.section{display:none!important}.section.show{display:block!important}.card{box-shadow:none;break-inside:avoid}table{min-width:0;font-size:11px}}
 </style></head>
 <body>
-<header><div class="brand"><img id="brandLogo" class="logo" alt="" style="display:none"><div id="logoFallback" class="logo">🧗</div><div><h1 id="companyTitle">Grip N’ Climb</h1><small id="responsibleTitle">إدارة التشغيل</small></div></div><div class="cover" id="coverBar"></div></header>
+<header><button class="menu-toggle" id="menuToggle" type="button" aria-label="فتح القائمة" aria-expanded="false">☰</button><div class="brand"><img id="brandLogo" class="logo" alt="" style="display:none"><div id="logoFallback" class="logo">🧗</div><div><h1 id="companyTitle">Grip N’ Climb</h1><small id="responsibleTitle">إدارة التشغيل</small></div></div><div class="cover" id="coverBar"></div></header>
+<div class="drawer-shade" id="drawerShade"></div><aside class="drawer" id="appDrawer" aria-hidden="true"><div class="drawer-head"><span>قائمة Grip N’ Climb</span><button type="button" class="secondary" id="closeDrawer">إغلاق ✕</button></div><div class="drawer-links" id="drawerLinks"></div></aside>
+<div class="print-tools"><button type="button" class="secondary" onclick="printCurrent()">طباعة / حفظ PDF</button></div>
 <main>
 <nav class="nav" id="nav"></nav>
 <div class="notice">يتم حفظ البيانات على هذا الجهاز والمتصفح. لمشاركة البيانات بين أكثر من جهاز أو مستخدم، يلزم ربط التطبيق بقاعدة بيانات وتسجيل دخول.</div>
@@ -39,8 +49,25 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
 <section id="usage" class="section"><h2>عدد مرات استخدام الألعاب</h2><div class="card"><div class="row"><div><label>اللعبة</label><select id="usageGame"></select></div><div><label>التاريخ</label><input id="usageDate" type="date"></div><div><label>عدد مرات الاستخدام</label><input id="usageCount" type="number" min="1"></div></div><button class="primary" onclick="addUsage()">تسجيل الاستخدام</button></div><div class="card tablewrap"><table><thead><tr><th>التاريخ</th><th>اللعبة</th><th>عدد الاستخدامات</th><th></th></tr></thead><tbody id="usageRows"></tbody></table></div></section>
 <section id="opsreport" class="section"><h2>تقرير التشغيل</h2><div class="card"><div class="row"><div><label>التاريخ</label><input id="opsDate" type="date"></div><div><label>حالة التشغيل</label><select id="opsStatus"><option>طبيعي</option><option>تشغيل جزئي</option><option>توقف</option></select></div></div><label>تفاصيل التشغيل والصيانة والسلامة</label><textarea id="opsNotes"></textarea><button class="primary" onclick="saveOps()">حفظ تقرير التشغيل</button></div><div id="opsRows"></div></section>
 <section id="daily" class="section"><h2>التقرير اليومي</h2><div class="card"><div class="row"><div><label>التاريخ</label><input id="dailyDate" type="date"></div><div><label>عدد الزائرين</label><input id="dailyVisitors" type="number" min="0"></div><div><label>حالة الطقس</label><input id="dailyWeather" placeholder="مشمس / رياح..."></div></div><label>الرحلات المحجوزة والأنشطة</label><textarea id="dailyTrips"></textarea><label>ملاحظات / شكاوى / وفرها</label><textarea id="dailyNotes"></textarea><button class="primary" onclick="saveDaily()">حفظ التقرير اليومي</button></div><div id="dailyRows"></div></section>
-<section id="company" class="section"><h2>إدارة الشركة</h2><div class="card"><label>اسم الشركة</label><input id="companyNameInput" placeholder="Grip N’ Climb"><label>اسم المسؤول</label><input id="responsibleInput" placeholder="اسم المسؤول"><label>لوجو الشركة</label><input id="companyLogoInput" type="file" accept="image/*"><label>غلاف الموقع</label><input id="companyCoverInput" type="file" accept="image/*"><div class="actions"><button class="primary" onclick="saveCompany()">حفظ وتطبيق التعديلات</button><button class="secondary" onclick="resetCompany()">استعادة الاسم الافتراضي</button></div><p class="muted">يمكنك تغيير الاسم واللوجو وبيانات الغلاف في أي وقت.</p></div></section>
-<footer>Grip N’ Climb · Operations Management</footer>
+<section id="company" class="section"><h2>إدارة الشركة</h2>
+<div class="card">
+<label>اسم الشركة</label><input id="companyNameInput" placeholder="Grip N’ Climb">
+<label>اسم المسؤول</label><input id="responsibleInput" placeholder="اسم المسؤول">
+<label>لوجو الشركة</label><input id="companyLogoInput" type="file" accept="image/*">
+<label>غلاف الموقع</label><input id="companyCoverInput" type="file" accept="image/*">
+<div class="actions"><button class="secondary" onclick="previewCompany()">معاينة التعديلات</button><button class="primary" onclick="saveCompany()">حفظ الإعدادات وتطبيقها</button><button class="secondary" onclick="resetCompany()">استعادة الإعدادات الافتراضية</button></div>
+<p class="muted">عدّلي البيانات ثم اختاري «معاينة التعديلات» لمشاهدة شكل الواجهة قبل الحفظ. لن تُحفظ التعديلات إلا بعد الضغط على «حفظ الإعدادات وتطبيقها».</p>
+</div>
+<div class="card"><h3>معاينة شكل الموقع قبل الحفظ</h3>
+<div id="companyPreview" style="border:1px solid #dbe5ea;border-radius:14px;overflow:hidden">
+<div id="previewCover" style="height:115px;background:linear-gradient(120deg,#102a43,#176b87);background-size:cover;background-position:center"></div>
+<div style="display:flex;align-items:center;gap:12px;padding:14px">
+<img id="previewLogo" alt="" style="width:54px;height:54px;object-fit:cover;border-radius:13px;background:#edf2f4;display:none">
+<div id="previewLogoFallback" style="width:54px;height:54px;border-radius:13px;background:#e7f0f3;display:grid;place-items:center;font-size:25px">🧗</div>
+<div><b id="previewCompanyName">Grip N’ Climb</b><div class="muted" id="previewResponsible">إدارة التشغيل</div></div>
+</div></div></div>
+</section>
+<footer>Grip N’ Climb · Operations Management<br>إعداد سما نبيل</footer>
 </main>
 <script>
 const keys=['employees','games','inventory','shifts','checks','purchases','marketing','usage','ops','daily','company'];
@@ -51,7 +78,13 @@ function dateNow(){return new Date().toISOString().slice(0,10)}
 document.querySelectorAll('input[type=date]').forEach(x=>x.value=dateNow());
 const pages=[['dashboard','الرئيسية'],['employees','الموظفون'],['games','الألعاب'],['inventory','الجرد'],['shifts','الورديات'],['checks','الفحوصات'],['purchases','المشتريات'],['marketing','التسويق'],['usage','الاستخدام'],['opsreport','تقرير التشغيل'],['daily','التقرير اليومي'],['company','إدارة الشركة']];
 document.getElementById('nav').innerHTML=pages.map((p,i)=>`<button class="${i===0?'active':''}" onclick="go('${p[0]}',this)">${p[1]}</button>`).join('');
-function go(id,b){document.querySelectorAll('.section').forEach(s=>s.classList.remove('show'));document.getElementById(id).classList.add('show');document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active')}
+document.getElementById('drawerLinks').innerHTML=pages.map(p=>`<button type="button" data-page="${p[0]}">${p[1]}</button>`).join('');
+function closeMenu(){document.getElementById('appDrawer').classList.remove('open');document.getElementById('drawerShade').classList.remove('open');document.getElementById('appDrawer').setAttribute('aria-hidden','true');document.getElementById('menuToggle').setAttribute('aria-expanded','false')}
+function toggleMenu(){const d=document.getElementById('appDrawer');const open=!d.classList.contains('open');d.classList.toggle('open',open);document.getElementById('drawerShade').classList.toggle('open',open);d.setAttribute('aria-hidden',String(!open));document.getElementById('menuToggle').setAttribute('aria-expanded',String(open))}
+document.getElementById('menuToggle').addEventListener('click',toggleMenu);document.getElementById('closeDrawer').addEventListener('click',closeMenu);document.getElementById('drawerShade').addEventListener('click',closeMenu);
+document.getElementById('drawerLinks').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(!b)return;const id=b.dataset.page;const tab=[...document.querySelectorAll('#nav button')].find(x=>x.getAttribute('onclick').includes(`'${id}'`));go(id,tab);closeMenu()});
+function go(id,b){document.querySelectorAll('.section').forEach(s=>s.classList.remove('show'));const target=document.getElementById(id);if(!target)return;target.classList.add('show');document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));if(b)b.classList.add('active');window.scrollTo({top:0,behavior:'smooth'})}
+function printCurrent(){window.print()}
 function del(k,i){if(confirm('هل تريدين حذف هذا السجل؟')){db[k].splice(i,1);save(k)}}
 function addEmployee(){let n=empName.value.trim();if(!n)return alert('اكتبي اسم الموظف');db.employees.push({name:n,role:empRole.value});empName.value=empRole.value='';save('employees')}
 async function addGame(){let n=gameName.value.trim();if(!n)return alert('اكتبي اسم اللعبة');let photo='';let f=gamePhoto.files[0];if(f)photo=await fileData(f);db.games.push({name:n,photo,staff:gameStaff.value});gameName.value=gameStaff.value='';gamePhoto.value='';save('games')}
@@ -64,6 +97,21 @@ function addMarketing(){db.marketing.push({name:marketName.value,date:marketDate
 function addUsage(){if(!usageGame.value)return alert('أضيفي لعبة أولاً');db.usage.push({game:usageGame.value,date:usageDate.value,count:Number(usageCount.value||0)});usageCount.value='';save('usage')}
 function saveOps(){db.ops.unshift({date:opsDate.value,status:opsStatus.value,notes:opsNotes.value});opsNotes.value='';save('ops')}
 function saveDaily(){db.daily.unshift({date:dailyDate.value,visitors:Number(dailyVisitors.value||0),weather:dailyWeather.value,trips:dailyTrips.value,notes:dailyNotes.value});dailyVisitors.value=dailyWeather.value=dailyTrips.value=dailyNotes.value='';save('daily')}
+
+async function previewCompany(){
+  const current=db.company[0]||{};
+  const name=companyNameInput.value.trim()||'Grip N’ Climb';
+  const responsible=responsibleInput.value.trim()||'إدارة التشغيل';
+  let logo=current.logo||'', cover=current.cover||'';
+  if(companyLogoInput.files[0]) logo=await fileData(companyLogoInput.files[0]);
+  if(companyCoverInput.files[0]) cover=await fileData(companyCoverInput.files[0]);
+  previewCompanyName.textContent=name;
+  previewResponsible.textContent=responsible;
+  if(logo){previewLogo.src=logo;previewLogo.style.display='block';previewLogoFallback.style.display='none'}
+  else{previewLogo.style.display='none';previewLogoFallback.style.display='grid'}
+  previewCover.style.backgroundImage=cover?`url("${cover}")`:'linear-gradient(120deg,#102a43,#176b87)';
+  previewCompany.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
 async function saveCompany(){let c=db.company[0]||{};c.name=companyNameInput.value.trim()||'Grip N’ Climb';c.responsible=responsibleInput.value.trim()||'إدارة التشغيل';if(companyLogoInput.files[0])c.logo=await fileData(companyLogoInput.files[0]);if(companyCoverInput.files[0])c.cover=await fileData(companyCoverInput.files[0]);db.company=[c];save('company')}
 function resetCompany(){db.company=[];save('company')}
 function render(){
