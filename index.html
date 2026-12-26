@@ -25,9 +25,20 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
 .drawer-links{display:grid;gap:7px}.drawer-links button{border:0;border-radius:10px;padding:12px;text-align:right;background:#eef4f6;color:var(--navy);font-weight:700}.drawer-links button:active,.drawer-links button:hover{background:#d8eceb}
 .report-export{display:flex;justify-content:flex-start;margin:8px 0 14px}.report-export button{font-size:13px;padding:8px 12px}.checklist label{display:flex;align-items:center;gap:9px;color:var(--ink);font-size:14px}.checklist input{width:auto}.checklist .check-item{padding:9px;border-bottom:1px solid var(--line)}
 @media print{header,.nav,.menu-toggle,.drawer,.drawer-shade,.print-tools,.report-export,.actions,button,.notice{display:none!important}body{background:#fff}main{max-width:none;padding:0}.section{display:none!important}.section.show{display:block!important}body.print-all .section.report-print{display:block!important;break-before:page}body.print-all .section#dashboard,body.print-all .section#employees,body.print-all .section#games,body.print-all .section#company{display:none!important}.card{box-shadow:none;break-inside:avoid}table{min-width:0;font-size:11px}}
+
+.auth-screen{position:fixed;inset:0;z-index:9999;background:linear-gradient(145deg,#102a43,#176b87);display:flex;align-items:center;justify-content:center;padding:18px}
+.auth-card{width:min(100%,420px);background:#fff;border-radius:20px;padding:24px;box-shadow:0 18px 60px #0004}.auth-card h2{color:#102a43;margin-top:0}.auth-card .primary{width:100%;margin-top:14px}.auth-error{color:#b42318;font-size:13px;min-height:20px}.auth-hidden{display:none!important}.logout-btn{position:absolute;left:14px;bottom:16px;background:#ffe8e7;color:#a52b28;border:0;border-radius:9px;padding:8px 10px;font-weight:700}
 </style></head>
 <body>
-<header><button class="menu-toggle" id="menuToggle" type="button" aria-label="فتح القائمة" aria-expanded="false">☰</button><div class="brand"><img id="brandLogo" class="logo" alt="" style="display:none"><div id="logoFallback" class="logo">🧗</div><div><h1 id="companyTitle">Grip N’ Climb</h1><small id="responsibleTitle">إدارة التشغيل</small></div></div><div class="cover" id="coverBar"></div></header>
+<div class="auth-screen" id="authScreen"><div class="auth-card">
+<h2 id="authTitle">تسجيل الدخول</h2><p class="muted" id="authHint">أهلاً بكِ في Grip N’ Climb</p>
+<label>اسم المستخدم</label><input id="authUser" value="Sama" autocomplete="username" readonly>
+<div id="setupConfirmWrap" class="auth-hidden"><label>تأكيد كلمة المرور</label><input id="authPassConfirm" type="password" autocomplete="new-password" placeholder="أعيدي كتابة كلمة المرور"></div>
+<label>كلمة المرور</label><input id="authPass" type="password" autocomplete="current-password" placeholder="أدخلي كلمة المرور" minlength="8">
+<div class="auth-error" id="authError"></div><button class="primary" id="authSubmit" type="button">دخول</button>
+<p class="muted" style="margin-top:14px">هذا القفل محلي على هذا الجهاز والمتصفح، ولا يُعد نظام حسابات آمنًا أو مشتركًا بين الأجهزة.</p>
+</div></div>
+<header><button class="menu-toggle" id="menuToggle" type="button" aria-label="فتح القائمة" aria-expanded="false">☰</button><div class="brand"><img id="brandLogo" class="logo" alt="" style="display:none"><div id="logoFallback" class="logo">🧗</div><div><h1 id="companyTitle">Grip N’ Climb</h1><small id="responsibleTitle">إدارة التشغيل</small></div></div><div class="cover" id="coverBar"></div><button class="logout-btn" type="button" onclick="logout()">تسجيل الخروج</button></header>
 <div class="drawer-shade" id="drawerShade"></div><aside class="drawer" id="appDrawer" aria-hidden="true"><div class="drawer-head"><span>قائمة Grip N’ Climb</span><button type="button" class="secondary" id="closeDrawer">إغلاق ✕</button></div><div class="drawer-links" id="drawerLinks"></div></aside>
 <main>
 <nav class="nav" id="nav"></nav>
@@ -70,6 +81,15 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
 <footer>Grip N’ Climb · Operations Management<br>إعداد سما نبيل</footer>
 </main>
 <script>
+// Local first-admin setup. This is a device-level UI lock, not server authentication.
+const AUTH_KEY='gnc_admin_auth_v1';let authSetup=!localStorage.getItem(AUTH_KEY);
+const authScreen=document.getElementById('authScreen'),authTitle=document.getElementById('authTitle'),authHint=document.getElementById('authHint'),authPass=document.getElementById('authPass'),authPassConfirm=document.getElementById('authPassConfirm'),authError=document.getElementById('authError'),authSubmit=document.getElementById('authSubmit'),setupConfirmWrap=document.getElementById('setupConfirmWrap');
+if(authSetup){authTitle.textContent='إنشاء حساب المدير العام';authHint.textContent='اسم المستخدم: Sama — اختاري كلمة مرور خاصة بكِ لأول مرة.';authPass.autocomplete='new-password';setupConfirmWrap.classList.remove('auth-hidden');authSubmit.textContent='إنشاء الحساب والدخول'}
+async function hashPassword(value){const data=new TextEncoder().encode(value);const digest=await crypto.subtle.digest('SHA-256',data);return [...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+async function submitAuth(){authError.textContent='';const pass=authPass.value;if(pass.length<8){authError.textContent='كلمة المرور يجب ألا تقل عن 8 أحرف أو أرقام.';return}if(authSetup){if(pass!==authPassConfirm.value){authError.textContent='كلمتا المرور غير متطابقتين.';return}localStorage.setItem(AUTH_KEY,JSON.stringify({username:'Sama',passwordHash:await hashPassword(pass),role:'Super Admin'}));authSetup=false}else{let saved;try{saved=JSON.parse(localStorage.getItem(AUTH_KEY)||'{}')}catch(e){saved={}}if(await hashPassword(pass)!==saved.passwordHash){authError.textContent='كلمة المرور غير صحيحة.';return}}
+sessionStorage.setItem('gnc_authenticated','1');authScreen.classList.add('auth-hidden');authPass.value='';authPassConfirm.value=''}
+function logout(){sessionStorage.removeItem('gnc_authenticated');authScreen.classList.remove('auth-hidden');authPass.value='';authPassConfirm.value='';authError.textContent='';authTitle.textContent='تسجيل الدخول';authHint.textContent='أهلاً بكِ في Grip N’ Climb';setupConfirmWrap.classList.add('auth-hidden');authSubmit.textContent='دخول';authSetup=false}
+authSubmit.addEventListener('click',submitAuth);authPass.addEventListener('keydown',e=>{if(e.key==='Enter')submitAuth()});authPassConfirm.addEventListener('keydown',e=>{if(e.key==='Enter')submitAuth()});if(sessionStorage.getItem('gnc_authenticated')==='1')authScreen.classList.add('auth-hidden');
 const keys=['employees','games','inventory','shifts','checks','purchases','marketing','usage','ops','daily','company','gamechecks'];
 let db={}; keys.forEach(k=>{try{db[k]=JSON.parse(localStorage.getItem('gnc_'+k)||'[]')}catch(e){db[k]=[]}});
 function save(k){localStorage.setItem('gnc_'+k,JSON.stringify(db[k]));render()}
